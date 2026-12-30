@@ -1480,8 +1480,8 @@ Rules:
 <span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
 
 <span class="kw">class</span> <span class="cls">BaseAgent</span>(ABC):
-    model = <span class="str">"claude-sonnet-4-5"</span>
-    max_tokens = <span class="num">4096</span>
+    model = <span class="str">"claude-sonnet-5-6"</span>
+    max_tokens = <span class="num">16000</span>
     max_tool_rounds = <span class="num">10</span>   <span class="cmt"># Hard limit — prevents infinite loops</span>
 
     <span class="kw">def</span> <span class="fn">__init__</span>(self):
@@ -1516,6 +1516,10 @@ Rules:
             <span class="kw">if</span> resp.stop_reason == <span class="str">"tool_use"</span>:
                 tool_results = self.<span class="fn">execute_tools</span>(resp.content)
                 messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: tool_results})
+
+            <span class="cm"># Anything else (cut off, refused): stop and say why</span>
+            if resp.stop_reason not in ("end_turn", "tool_use"):
+                raise RuntimeError(f"Agent stopped early: {resp.stop_reason}")
 
         <span class="kw">raise</span> <span class="cls">RuntimeError</span>(<span class="str">f"Agent exceeded max tool rounds ({self.max_tool_rounds})"</span>)
 
@@ -1898,7 +1902,7 @@ Rules:
     <div class="feat-icon">🧠</div>
     <div class="feat-body">
       <h4>Should all agents use the same model?</h4>
-      <p><strong>The answer:</strong> Not necessarily. Use the most capable model (Claude Sonnet/Opus) for complex reasoning tasks (orchestrator, writer, fact-checker). Use cheaper/faster models (Claude Haiku, GPT-4o Mini) for simple tasks (classification, extraction, formatting). This hybrid approach can cut costs 40–70% without quality loss.</p>
+      <p><strong>The answer:</strong> Not necessarily. Use the most capable model (Claude Sonnet/Opus) for complex reasoning tasks (orchestrator, writer, fact-checker). Use cheaper/faster models (Claude Haiku, GPT-6 Luna) for simple tasks (classification, extraction, formatting). This hybrid approach can cut costs 40–70% without quality loss.</p>
     </div>
   </div>
 
